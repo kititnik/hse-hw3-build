@@ -1,0 +1,33 @@
+services:
+  storing-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: storing
+      POSTGRES_USER: storing
+      POSTGRES_PASSWORD: storing
+    volumes:
+      - storing-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U storing -d storing"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  file-storing:
+    build:
+      context: .
+      dockerfile: src/FileStoring/FileStoring.Api/Dockerfile
+    environment:
+      ConnectionStrings__Storing: Host=storing-db;Port=5432;Database=storing;Username=storing;Password=storing
+      Storage__Root: /data/artifacts
+    volumes:
+      - storing-files:/data/artifacts
+    ports:
+      - "5001:8080"
+    depends_on:
+      storing-db:
+        condition: service_healthy
+
+volumes:
+  storing-db-data:
+  storing-files:
