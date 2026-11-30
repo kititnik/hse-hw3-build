@@ -28,6 +28,34 @@ services:
       storing-db:
         condition: service_healthy
 
+  analysis-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: analysis
+      POSTGRES_USER: analysis
+      POSTGRES_PASSWORD: analysis
+    volumes:
+      - analysis-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analysis -d analysis"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  file-analysis:
+    build:
+      context: .
+      dockerfile: src/FileAnalysis/FileAnalysis.Api/Dockerfile
+    environment:
+      ConnectionStrings__Analysis: Host=analysis-db;Port=5432;Database=analysis;Username=analysis;Password=analysis
+      Store__BaseUrl: http://file-storing:8080
+    ports:
+      - "5002:8080"
+    depends_on:
+      analysis-db:
+        condition: service_healthy
+
 volumes:
   storing-db-data:
   storing-files:
+  analysis-db-data:
