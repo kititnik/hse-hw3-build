@@ -28,6 +28,8 @@ public sealed class Submission
         Id = id;
         StudentName = Normalize(studentName, MaxStudentNameLength, nameof(studentName));
         AssignmentId = Normalize(assignmentId, MaxAssignmentIdLength, nameof(assignmentId));
+        if (AssignmentId.Contains('/'))
+            throw new ArgumentException("Assignment id must not contain '/'.", nameof(assignmentId));
         ArtifactId = artifactId;
         FileName = fileName;
         SubmittedAt = submittedAt;
